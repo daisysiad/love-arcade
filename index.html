@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Love Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Press+Start+2P&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dusty-pink: #f3cdd4;
+      --soft-blush: #fbe9ec;
+      --ivory: #fffaf5;
+      --cherry-red: #c4283b;
+      --cherry-dark: #971929;
+      --muted-rose: #a85f70;
+      --warm-beige: #ead8cd;
+      --soft-cream: #fdf5ef;
+      --light-taupe: #876f6a;
+      --ink: #3f2b2d;
+      --border: 3px solid #3f2b2d;
+      --shadow: 5px 5px 0 #3f2b2d;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-sans: 'Quicksand', system-ui, sans-serif;
+      --font-serif: 'Lora', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: var(--soft-blush);
+      background-image:
+        radial-gradient(var(--dusty-pink) 1.5px, transparent 1.5px),
+        radial-gradient(var(--warm-beige) 1.5px, var(--soft-blush) 1.5px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    /* Pixel art inline SVGs rendered crisp */
+    .px-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      image-rendering: pixelated;
+    }
+    .px-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .bg-floaters {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .floater {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      opacity: 0.28;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(106vh) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.3; }
+      88% { opacity: 0.3; }
+      100% { transform: translateY(-10vh) rotate(18deg); opacity: 0; }
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: rgba(255, 250, 245, 0.94);
+      border-bottom: 3px solid var(--ink);
+      backdrop-filter: blur(4px);
+    }
+    .top-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--cherry-red);
+      cursor: pointer;
+    }
+    .top-brand .px-icon { width: 18px; height: 18px; }
+    .top-meta {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--light-taupe);
+    }
+
+    .app-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 68px 14px 36px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: screenIn 0.28s ease;
+    }
+    .screen.active { display: flex; }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .arcade-box {
+      width: 100%;
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 10px;
+      padding: 22px 16px;
+      text-align: center;
+    }
+
+    .btn-arcade {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      line-height: 1.4;
+      padding: 13px 20px;
+      background: var(--cherry-red);
+      color: #fff;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s, background 0.12s;
+    }
+    .btn-arcade:hover { background: var(--cherry-dark); }
+    .btn-arcade:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+    .btn-secondary { background: var(--dusty-pink); color: var(--ink); }
+    .btn-secondary:hover { background: #eab7c1; }
+    .btn-ghost { background: var(--soft-cream); color: var(--ink); }
+    .btn-ghost:hover { background: var(--warm-beige); }
+    .btn-mini {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      padding: 7px 10px;
+      background: var(--ivory);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-mini:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+
+    /* Start Screen */
+    .hero-tag {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      padding: 6px 12px;
+      background: var(--warm-beige);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(22px, 6vw, 34px);
+      color: var(--cherry-red);
+      text-shadow: 3px 3px 0 var(--dusty-pink), 5px 5px 0 var(--ink);
+      margin: 0 0 12px;
+      line-height: 1.3;
+    }
+    .hero-sub {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted-rose);
+      margin: 0 0 8px;
+    }
+    .hero-desc {
+      font-size: 14px;
+      color: var(--light-taupe);
+      margin: 0 0 22px;
+      font-weight: 600;
+    }
+    .token-preview-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 14px 0 24px;
+      flex-wrap: wrap;
+    }
+    .token-preview-row .px-icon {
+      width: 34px;
+      height: 34px;
+      animation: bob 2s ease-in-out infinite;
+    }
+    .token-preview-row .px-icon:nth-child(2) { animation-delay: 0.15s; }
+    .token-preview-row .px-icon:nth-child(3) { animation-delay: 0.3s; }
+    .token-preview-row .px-icon:nth-child(4) { animation-delay: 0.45s; }
+    .token-preview-row .px-icon:nth-child(5) { animation-delay: 0.6s; }
+    .token-preview-row .px-icon:nth-child(6) { animation-delay: 0.75s; }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .blink-dot {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--muted-rose);
+      margin-top: 16px;
+      animation: blink 1.2s step-start infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Token HUD */
+    .token-hud {
+      width: 100%;
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .token-label {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+    }
+    .token-slots {
+      display: flex;
+      gap: 6px;
+    }
+    .token-slot {
+      width: 30px;
+      height: 30px;
+      border: 2px dashed var(--light-taupe);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--soft-cream);
+      opacity: 0.35;
+      padding: 4px;
+      transition: all 0.25s;
+    }
+    .token-slot.earned {
+      opacity: 1;
+      border: 2px solid var(--ink);
+      background: var(--dusty-pink);
+      transform: scale(1.06);
+    }
+
+    /* 3x2 / 2x3 Symmetrical Game Grid */
+    .games-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 640px) {
+      .games-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    }
+    @media (max-width: 360px) {
+      .games-grid { grid-template-columns: 1fr; }
+    }
+    .game-card {
+      background: var(--ivory);
+      border: var(--border);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 8px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.12s;
+    }
+    .game-card:hover { transform: translateY(-2px); }
+    .game-card.completed {
+      background: #fff3f5;
+      border-color: var(--cherry-red);
+    }
+    .game-lvl {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      color: var(--light-taupe);
+    }
+    .game-icon {
+      width: 42px;
+      height: 42px;
+      margin: 2px 0;
+    }
+    .game-name {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      line-height: 1.5;
+      min-height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status-pill {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      padding: 4px 7px;
+      border-radius: 4px;
+      border: 2px solid var(--ink);
+      background: var(--warm-beige);
+    }
+    .status-pill.done {
+      background: #d8f5e0;
+      color: #1f5c31;
+      border-color: #1f5c31;
+    }
+
+    /* Common Game UI */
+    .game-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .game-stats {
+      display: flex;
+      gap: 8px;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+    }
+    .stat-chip {
+      background: var(--soft-cream);
+      border: 2px solid var(--ink);
+      padding: 6px 9px;
+      border-radius: 6px;
+    }
+    .game-title-sm {
+      font-family: var(--font-pixel);
+      font-size: clamp(10px, 3vw, 12px);
+      margin: 0 0 6px;
+    }
+    .game-msg {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted-rose);
+      min-height: 20px;
+      margin: 6px 0 12px;
+    }
+    .game-msg.good { color: #247044; }
+    .game-msg.bad { color: var(--cherry-red); }
+
+    /* GAME 1: Unscramble */
+    .unscramble-slots, .unscramble-letters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 12px 0;
+    }
+    .letter-tile, .answer-slot {
+      width: clamp(34px, 9.5vw, 44px);
+      height: clamp(38px, 10.5vw, 46px);
+      font-family: var(--font-pixel);
+      font-size: clamp(12px, 3.5vw, 15px);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .letter-tile {
+      background: var(--soft-cream);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .letter-tile:active { transform: translate(2px, 2px); box-shadow: none; }
+    .letter-tile.used { opacity: 0.25; pointer-events: none; }
+    .answer-slot {
+      background: var(--dusty-pink);
+      border: 3px dashed var(--ink);
+    }
+    .answer-slot.filled {
+      border-style: solid;
+      background: #ffe1e7;
+      color: var(--cherry-red);
+    }
+
+    /* GAME 2: Memory Match */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-width: 360px;
+      margin: 10px auto;
+    }
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      perspective: 600px;
+      cursor: pointer;
+    }
+    .mem-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s;
+    }
+    .mem-card.flipped .mem-inner,
+    .mem-card.matched .mem-inner { transform: rotateY(180deg); }
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 2px 2px 0 var(--ink);
+      padding: 12px;
+    }
+    .mem-front {
+      background: var(--dusty-pink);
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--cherry-red);
+    }
+    .mem-back {
+      background: var(--ivory);
+      transform: rotateY(180deg);
+    }
+    .mem-card.matched .mem-back {
+      background: #e6f9ec;
+      border-color: #247044;
+    }
+
+    /* GAME 3: Catch My Love */
+    .catch-stage {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 310px;
+      margin: 8px auto;
+      background: linear-gradient(180deg, #fff6f8 0%, #fbe9ec 100%);
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .catch-player {
+      position: absolute;
+      bottom: 10px;
+      width: 54px;
+      height: 44px;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .catch-item {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .catch-controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 10px;
+    }
+    .touch-btn {
+      width: 88px;
+      height: 48px;
+      font-family: var(--font-pixel);
+      font-size: 15px;
+      background: var(--dusty-pink);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .touch-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+      background: var(--cherry-red);
+      color: #fff;
+    }
+
+    /* GAME 4: Heart Pop */
+    .pop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 320px;
+      margin: 12px auto;
+    }
+    .pop-hole {
+      aspect-ratio: 1 / 1;
+      background: var(--warm-beige);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      padding: 14px;
+      box-shadow: inset 0 6px 0 rgba(63,43,45,0.16);
+    }
+    .pop-target {
+      width: 100%;
+      height: 100%;
+      transform: translateY(60px) scale(0.4);
+      opacity: 0;
+      transition: transform 0.14s ease-out, opacity 0.14s ease;
+      pointer-events: none;
+    }
+    .pop-hole.active .pop-target {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .pop-hole.hit { background: #ffd6de; }
+
+    /* GAME 5: Sweet Match */
+    .m3-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      max-width: 336px;
+      margin: 10px auto;
+      padding: 7px;
+      background: var(--warm-beige);
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+    }
+    .m3-cell {
+      aspect-ratio: 1 / 1;
+      background: var(--ivory);
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.12s;
+    }
+    .m3-cell.selected {
+      background: var(--dusty-pink);
+      border-color: var(--cherry-red);
+      transform: scale(1.06);
+      box-shadow: 0 0 0 2px var(--cherry-red);
+    }
+    .m3-cell.hint {
+      animation: hintPulse 0.9s ease-in-out infinite;
+      border-color: #d97706;
+    }
+    @keyframes hintPulse {
+      0%, 100% { background: var(--ivory); }
+      50% { background: #fef08a; }
+    }
+    .m3-cell.clearing {
+      animation: clearPop 0.25s ease forwards;
+    }
+    @keyframes clearPop {
+      50% { transform: scale(1.2); background: #ffe4a1; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    /* GAME 6: Love Sequence (Simon Says) */
+    .simon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 250px;
+      margin: 14px auto;
+    }
+    .simon-pad {
+      aspect-ratio: 1 / 1;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .simon-pad:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .simon-pad.lit {
+      transform: scale(1.06);
+      filter: brightness(1.18);
+      box-shadow: 0 0 0 4px var(--ink);
+    }
+    .pad-0 { background: #f9b4c2; }
+    .pad-1 { background: #fde68a; }
+    .pad-2 { background: #bae6fd; }
+    .pad-3 { background: #bbf7d0; }
+
+    /* Scoreboard */
+    .rank-badge {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 20px;
+      padding: 12px 22px;
+      background: #ffe08a;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    .result-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 20px;
+    }
+    .result-stat-box {
+      background: var(--soft-cream);
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .result-stat-val {
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      color: var(--cherry-red);
+      margin-top: 6px;
+    }
+
+    /* Transition */
+    .transition-box {
+      background: var(--ivory);
+      border: 2px solid var(--dusty-pink);
+      box-shadow: 0 12px 35px rgba(168,95,112,0.14);
+      border-radius: 14px;
+      padding: 42px 22px;
+      width: 100%;
+      text-align: center;
+    }
+    .seq-line {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 4.5vw, 23px);
+      margin: 20px 0;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .seq-line.visible { opacity: 1; transform: translateY(0); }
+
+    /* Confession */
+    .confession-card {
+      width: 100%;
+      background: #fffaf6;
+      border: 2px solid #e6c6cc;
+      box-shadow: 0 16px 40px rgba(168,95,112,0.15);
+      border-radius: 14px;
+      padding: 32px 20px;
+      text-align: center;
+    }
+    .confession-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(15px, 4vw, 20px);
+      color: var(--cherry-red);
+      margin-bottom: 10px;
+    }
+    .confession-sig {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      color: var(--muted-rose);
+      margin-bottom: 24px;
+    }
+    .confession-body {
+      font-family: var(--font-serif);
+      font-size: clamp(15px, 3.8vw, 16px);
+      line-height: 1.85;
+      color: #4a3537;
+      text-align: left;
+      max-width: 580px;
+      margin: 0 auto 26px;
+    }
+    .confession-body p { margin: 0 0 16px; }
+    .final-question {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: clamp(21px, 5vw, 27px);
+      color: var(--cherry-red);
+      margin: 24px 0 22px;
+      line-height: 1.4;
+    }
+    .response-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    .btn-response {
+      width: 100%;
+      padding: 14px 16px;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      cursor: pointer;
+    }
+    .btn-response:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+    .btn-yes { background: var(--cherry-red); color: #fff; }
+    .btn-time { background: var(--soft-cream); color: var(--ink); }
+    .btn-no { background: var(--ivory); color: var(--light-taupe); }
+
+    .response-outcome {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 10px;
+      background: var(--soft-blush);
+      border: 2px solid var(--dusty-pink);
+      font-family: var(--font-serif);
+      font-size: 18px;
+      display: none;
+    }
+    .response-outcome.show { display: block; animation: screenIn 0.35s ease; }
+
+    .back-home-wrap {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--dusty-pink);
+    }
+
+    /* Victory Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(63,43,45,0.55);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--ivory);
+      border: 4px solid var(--ink);
+      box-shadow: 7px 7px 0 var(--ink);
+      border-radius: 12px;
+      padding: 26px 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal-token {
+      width: 58px;
+      height: 58px;
+      margin: 10px auto;
+    }
+
+    .confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      z-index: 300;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .shake { animation: shakeAnim 0.28s ease; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-floaters" id="bgFloaters"></div>
+
+  <div class="top-bar">
+    <div class="top-brand" onclick="goMenu()">
+      <span class="px-icon" data-icon="heart"></span>
+      <span>LOVE ARCADE</span>
+    </div>
+    <div class="top-meta" id="topTokenCount">0/6</div>
+  </div>
+
+  <div class="app-wrap">
+
+    <!-- START SCREEN -->
+    <section class="screen active" id="screen-start">
+      <div class="arcade-box">
+        <div class="hero-tag">FOR KATH • 6 MINI GAMES</div>
+        <h1 class="hero-title">LOVE<br>ARCADE</h1>
+        <p class="hero-sub">enam mini games dan satu pertanyaan di akhir</p>
+        <p class="hero-desc">kumpulin semua token buat buka level terakhir</p>
+        <div class="token-preview-row">
+          <span class="px-icon" data-icon="heart"></span>
+          <span class="px-icon" data-icon="star"></span>
+          <span class="px-icon" data-icon="ticket"></span>
+          <span class="px-icon" data-icon="cherry"></span>
+          <span class="px-icon" data-icon="cupcake"></span>
+          <span class="px-icon" data-icon="ribbon"></span>
+        </div>
+        <button class="btn-arcade" onclick="startArcade()">MULAI MAIN</button>
+        <div class="blink-dot">► TAP UNTUK MULAI ◄</div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section class="screen" id="screen-menu">
+      <div class="token-hud">
+        <div class="token-label" id="hudTokenText">TOKEN: 0/6</div>
+        <div class="token-slots" id="hudTokenSlots">
+          <div class="token-slot" data-icon="heart"></div>
+          <div class="token-slot" data-icon="star"></div>
+          <div class="token-slot" data-icon="ticket"></div>
+          <div class="token-slot" data-icon="cherry"></div>
+          <div class="token-slot" data-icon="cupcake"></div>
+          <div class="token-slot" data-icon="ribbon"></div>
+        </div>
+      </div>
+
+      <div class="games-grid" id="gamesGrid"></div>
+
+      <div id="unlockBanner" style="display:none; width:100%; margin-bottom:14px;">
+        <div class="arcade-box" style="background:#fff3f5; border-color:var(--cherry-red);">
+          <p style="font-family:var(--font-pixel); font-size:10px; color:var(--cherry-red); margin:0 0 12px;">semua token terkumpul</p>
+          <button class="btn-arcade" onclick="showScoreboard()">LIHAT HASIL →</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+        <button class="btn-mini" onclick="showScreen('screen-start')">← KEMBALI KE AWAL</button>
+        <button class="btn-mini" onclick="resetProgress()" style="opacity:0.75;">RESET PROGRESS</button>
+      </div>
+    </section>
+
+    <!-- GAME 1: UNSCRAMBLE -->
+    <section class="screen" id="screen-g1">
+      <div class="arcade-box">
+        <div class="game-header">
+          <button class="btn-mini" onclick="goMenu()">← MENU</button>
+          <div class="game-stats"><span class="stat-chip" id="g1Round">1/5</span></div>
+        </div>
+        <h2 class="game-title-sm">01. SUSUN KATA</h2>
+        <div class="game-msg" id="g1Msg">susun huruf jadi kata yang benar</div>
+        <div class="unscramble-slots" id="g1Slots"></div>
+        <div class="unscramble-letters" id="g1Letters"></div>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:16px;">
+          <button class="btn-arcade btn-ghost" onclick="g1Hint()">HINT</button>
+          <button class="btn-arcade btn-secondary" onclick="g1Clear()">HAPUS</button>
+          <button class="btn-arcade" onclick="g1Submit()">CEK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME 2: MEMORY MATCH -->
+    <section class="screen" id="screen-g2">
+      <div class="arcade-box">
+        <div class="game-header">
+          <button class="btn-mini" onclick="goMenu()">← MENU</button>
+          <div class="game-stats">
+            <span class="stat-chip" id="g2Moves">LANGKAH: 0</span>
+            <span class="stat-chip" id="g2Pairs">0/6</span>
+          </div>
+        </div>
+        <h2 class="game-title-sm">02. MATCH MY HEART</h2>
+        <div class="game-msg" id="g2Msg">cari pasangan kartu yang sama</div>
+        <div class="memory-grid" id="g2Grid"></div>
+        <button class="btn-arcade btn-secondary" style="margin-top:12px;" onclick="initGame2()">ACAK ULANG</button>
+      </div>
+    </section>
+
+    <!-- GAME 3: CATCH MY LOVE -->
+    <section class="screen" id="screen-g3">
+      <div class="arcade-box">
+        <div class="game-header">
+          <button class="btn-mini" onclick="goMenu()">← MENU</button>
+          <div class="game-stats">
+            <span class="stat-chip" id="g3Score">0/16</span>
+            <span class="stat-chip" id="g3Time">45s</span>
+          </div>
+        </div>
+        <h2 class="game-title-sm">03. CATCH MY LOVE</h2>
+        <div class="game-msg" id="g3Msg">tangkap pelan pelan, hindari batu abu abu</div>
+        <div class="catch-stage" id="g3Stage">
+          <div class="catch-player px-icon" id="g3Player" style="left:50%;" data-icon="basket"></div>
+        </div>
+        <div class="catch-controls">
+          <button class="touch-btn" id="g3Left">◀</button>
+          <button class="touch-btn" id="g3Right">▶</button>
+        </div>
+        <button class="btn-arcade btn-secondary" style="margin-top:14px;" onclick="startGame3()">MULAI / ULANG</button>
+      </div>
+    </section>
+
+    <!-- GAME 4: HEART POP -->
+    <section class="screen" id="screen-g4">
+      <div class="arcade-box">
+        <div class="game-header">
+          <button class="btn-mini" onclick="goMenu()">← MENU</button>
+          <div class="game-stats">
+            <span class="stat-chip" id="g4Score">0/12</span>
+            <span class="stat-chip" id="g4Time">30s</span>
+          </div>
+        </div>
+        <h2 class="game-title-sm">04. HEART POP!</h2>
+        <div class="game-msg" id="g4Msg">tap hati yang muncul sebelum turun lagi</div>
+        <div class="pop-grid" id="g4Grid"></div>
+        <button class="btn-arcade btn-secondary" style="margin-top:12px;" onclick="startGame4()">MULAI / ULANG</button>
+      </div>
+    </section>
+
+    <!-- GAME 5: SWEET MATCH -->
+    <section class="screen" id="screen-g5">
+      <div class="arcade-box">
+        <div class="game-header">
+          <button class="btn-mini" onclick="goMenu()">← MENU</button>
+          <div class="game-stats">
+            <span class="stat-chip" id="g5Score">0/100</span>
+            <span class="stat-chip" id="g5Moves">SISA: 20</span>
+          </div>
+        </div>
+        <h2 class="game-title-sm">05. SWEET MATCH</h2>
+        <div class="game-msg" id="g5Msg">tukar dua ikon berdampingan biar jadi 3 sejajar</div>
+        <div class="m3-grid" id="g5Grid"></div>
+        <div style="display:flex; justify-content:center; gap:8px; margin-top:12px;">
+          <button class="btn-arcade btn-ghost" onclick="showM3Hint()">HINT</button>
+          <button class="btn-arcade btn-secondary" onclick="initGame5()">ACAK ULANG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME 6: MEMORY LIGHT (NEW) -->
+    <section class="screen" id="screen-g6">
+      <div class="arcade-box">
+        <div class="game-header">
+          <button class="btn-mini" onclick="goMenu()">← MENU</button>
+          <div class="game-stats">
+            <span class="stat-chip" id="g6Round">0/4</span>
+          </div>
+        </div>
+        <h2 class="game-title-sm">06. IKUTI POLA</h2>
+        <div class="game-msg" id="g6Msg">perhatiin urutan nyalanya, terus ulangi</div>
+        <div class="simon-grid">
+          <div class="simon-pad pad-0 px-icon" data-pad="0" data-icon="heart" onclick="pressPad(0)"></div>
+          <div class="simon-pad pad-1 px-icon" data-pad="1" data-icon="star" onclick="pressPad(1)"></div>
+          <div class="simon-pad pad-2 px-icon" data-pad="2" data-icon="cake" onclick="pressPad(2)"></div>
+          <div class="simon-pad pad-3 px-icon" data-pad="3" data-icon="cupcake" onclick="pressPad(3)"></div>
+        </div>
+        <button class="btn-arcade btn-secondary" style="margin-top:12px;" onclick="startGame6()">MULAI / ULANG</button>
+      </div>
+    </section>
+
+    <!-- SCOREBOARD -->
+    <section class="screen" id="screen-scoreboard">
+      <div class="arcade-box">
+        <h2 style="font-family:var(--font-pixel); font-size:15px; color:var(--cherry-red); margin:0 0 8px;">PLAYER RESULTS</h2>
+        <p style="font-weight:700; color:var(--muted-rose); margin:0 0 12px;">selesai semua, kamu keren</p>
+        <div class="rank-badge">S RANK</div>
+        <div class="result-stats">
+          <div class="result-stat-box">
+            <div style="font-family:var(--font-pixel); font-size:7px; color:var(--light-taupe);">LEVEL SELESAI</div>
+            <div class="result-stat-val">06/06</div>
+          </div>
+          <div class="result-stat-box">
+            <div style="font-family:var(--font-pixel); font-size:7px; color:var(--light-taupe);">TOKEN</div>
+            <div class="result-stat-val">06/06</div>
+          </div>
+        </div>
+        <button class="btn-arcade" onclick="showTransition()">BUKA PESAN TERAKHIR</button>
+      </div>
+    </section>
+
+    <!-- TRANSITION -->
+    <section class="screen" id="screen-transition">
+      <div class="transition-box">
+        <div class="px-icon" data-icon="heart" style="width:34px; height:34px; margin:0 auto 10px;"></div>
+        <div class="seq-line" id="seq1">enam level udah lewat</div>
+        <div class="seq-line" id="seq2">tapi sebenarnya ada satu hal yang mau mas tanya</div>
+        <div class="seq-line" id="seq3">siap baca?</div>
+        <div style="margin-top:26px; opacity:0; visibility:hidden; pointer-events:none; transition:opacity 0.7s ease;" id="seqBtnWrap">
+          <button class="btn-arcade" onclick="showConfession()">BUKA SEKARANG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONFESSION -->
+    <section class="screen" id="screen-confession">
+      <div class="confession-card">
+        <div class="confession-title">ONE LAST QUESTION.</div>
+
+        <div class="confession-body">
+          <p>heii cantik..</p>
+          <p>maaf yaa udah bikin kamu nunggu, mas begini bukan tanpa alasan. mas cuma gamau ngelakuin hal yang terburu-buru krna ujungnya pasti ga sesuai ekspektasi dan lainnya.</p>
+          <p>jujur mas suka interaksi sama kamu, awalnya mas mikir kamu orangnya asik juga yaa enak buat temen ngobrol, tapi hari berikutnya mas mulai merasa nyaman lebih dari sekedar teman dan pengen ngeklaim kamu sebagai pasangan mas sebelum ada orang lain yang rebut kamu dari sisi mas saat ini.</p>
+          <p>mas ngerasa deserve buat kamu, kamu orangnya hangat, manis, baik, lucu, dan cantik pastinya, cocok banget ga sih kalau kita bisa bareng?</p>
+          <p>kath, kamu mau ga kita bikin memori indah bareng? mas emang ga sempurna. tapi sama kamu.. mas bakal usahain semuanya. ayo kita mulai lembaran bersama tapi dalam versi kata 'kita'.</p>
+          <p>walaupun mas tau jawaban kath apa, tapi mas tetap mau memastikan.</p>
+        </div>
+
+        <div class="final-question">Kathérine Djhaylénce,<br>will you be mine?</div>
+
+        <div class="response-group" id="responseBtns">
+          <button class="btn-response btn-yes" onclick="chooseAnswer('yes')">YES, I'D LOVE TO!</button>
+          <button class="btn-response btn-time" onclick="chooseAnswer('time')">I NEED A LITTLE TIME</button>
+          <button class="btn-response btn-no" onclick="chooseAnswer('no')">NOT RIGHT NOW</button>
+        </div>
+
+        <div class="response-outcome" id="responseOutcome">
+          <div id="responseText"></div>
+        </div>
+
+        <div class="back-home-wrap">
+          <button class="btn-arcade btn-secondary" style="font-size:9px; padding:11px 16px;" onclick="showScreen('screen-start')">← KEMBALI KE AWAL</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- TOKEN MODAL -->
+  <div class="modal-overlay" id="victoryModal">
+    <div class="modal-card">
+      <div style="font-family:var(--font-pixel); font-size:9px; color:var(--muted-rose);">TOKEN DIDAPAT</div>
+      <div class="modal-token px-icon" id="modalTokenIcon"></div>
+      <h3 style="font-family:var(--font-pixel); font-size:12px; color:var(--cherry-red); margin:8px 0;" id="modalTitle">mantap!</h3>
+      <p style="font-size:13px; font-weight:600; color:var(--light-taupe); margin:0 0 18px;" id="modalDesc"></p>
+      <button class="btn-arcade" onclick="closeModalAndMenu()">KE MENU</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================
+       1. CUSTOM PIXEL-ART SVG ICON LIBRARY
+       (Crisp, retro, cohesive palette - no emojis)
+    ========================================== */
+    const ICONS = {
+      heart: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 3h3v1h1v1h2V4h1V3h3v1h1v4h-1v1h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5v-1H4V9H3V8H2V4h1V3z" fill="#3f2b2d"/>
+        <path d="M3 4h3v1h1v1h2V5h1V4h3v4h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5V9H4V8H3V4z" fill="#c4283b"/>
+        <rect x="4" y="5" width="2" height="1" fill="#f9a8b8"/>
+        <rect x="4" y="6" width="1" height="1" fill="#f9a8b8"/>
+      </svg>`,
+      star: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 1h2v3h1v1h4v2h-1v1h-1v1h1v5h-2v-1h-2v-1H7v1H5v1H3V9h1V8H3V7H2V5h4V4h1V1z" fill="#3f2b2d"/>
+        <path d="M7 3h2v2h1v1h3v1h-1v1h-1v2h1v2h-2v-1H9v-1H7v1H6v1H4v-2h1V8H4V7H3V6h3V5h1V3z" fill="#fbbf24"/>
+        <rect x="7" y="4" width="1" height="2" fill="#fef3c7"/>
+      </svg>`,
+      cherry: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 2h4v1h-1v2h-1v2h-1V5H6v2H5V4h1V3h1V2z" fill="#2f6f44"/>
+        <path d="M2 8h4v1h1v4H6v1H2v-1H1V9h1V8z" fill="#3f2b2d"/>
+        <path d="M3 9h3v4H3V9z" fill="#c4283b"/>
+        <rect x="3" y="9" width="1" height="1" fill="#f9a8b8"/>
+        <path d="M9 8h4v1h1v4h-1v1H9v-1H8V9h1V8z" fill="#3f2b2d"/>
+        <path d="M10 9h3v4h-3V9z" fill="#c4283b"/>
+        <rect x="10" y="9" width="1" height="1" fill="#f9a8b8"/>
+      </svg>`,
+      cupcake: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 1h2v2H7V1z" fill="#c4283b"/>
+        <path d="M4 3h8v1h1v2h1v3h-1v1h-1v4H4v-4H3V9H2V6h1V4h1V3z" fill="#3f2b2d"/>
+        <path d="M5 4h6v1h1v1h1v2H3V6h1V5h1V4z" fill="#f4a4b8"/>
+        <rect x="5" y="5" width="2" height="1" fill="#fffaf5"/>
+        <rect x="9" y="6" width="1" height="1" fill="#fde047"/>
+        <rect x="6" y="7" width="1" height="1" fill="#7dd3fc"/>
+        <rect x="4" y="9" width="8" height="4" fill="#d9a077"/>
+        <rect x="6" y="9" width="1" height="4" fill="#b57b52"/>
+        <rect x="9" y="9" width="1" height="4" fill="#b57b52"/>
+      </svg>`,
+      ticket: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 4h14v3h-1v2h1v3H1V9h1V7H1V4z" fill="#3f2b2d"/>
+        <path d="M2 5h12v1h-1v4h1v1H2v-1h1V6H2V5z" fill="#f3cdd4"/>
+        <rect x="6" y="7" width="4" height="2" fill="#c4283b"/>
+      </svg>`,
+      ribbon: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 5h4v1h1v1h2V6h1V5h4v5h-3v1h1v3h-2v-2H6v2H4v-3h1v-1H2V5z" fill="#3f2b2d"/>
+        <rect x="3" y="6" width="3" height="3" fill="#f48aa4"/>
+        <rect x="10" y="6" width="3" height="3" fill="#f48aa4"/>
+        <rect x="6" y="7" width="4" height="2" fill="#c4283b"/>
+        <rect x="4" y="7" width="1" height="1" fill="#ffd6e0"/>
+        <rect x="11" y="7" width="1" height="1" fill="#ffd6e0"/>
+      </svg>`,
+      cake: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 1h2v2H7V1z" fill="#fbbf24"/>
+        <path d="M7 3h2v2H7V3z" fill="#f4a4b8"/>
+        <path d="M2 5h12v9H2V5z" fill="#3f2b2d"/>
+        <rect x="3" y="6" width="10" height="3" fill="#fffaf5"/>
+        <rect x="3" y="9" width="10" height="2" fill="#f4a4b8"/>
+        <rect x="3" y="11" width="10" height="2" fill="#e86f88"/>
+        <rect x="5" y="7" width="1" height="1" fill="#c4283b"/>
+        <rect x="10" y="7" width="1" height="1" fill="#c4283b"/>
+      </svg>`,
+      strawberry: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 2h6v2H5V2z" fill="#2f6f44"/>
+        <path d="M4 4h8v1h1v4h-1v2h-1v2H9v1H7v-1H5v-2H4V9H3V5h1V4z" fill="#3f2b2d"/>
+        <path d="M4 5h8v4h-1v2h-1v2H6v-2H5V9H4V5z" fill="#e11d48"/>
+        <rect x="5" y="6" width="1" height="1" fill="#fef3c7"/>
+        <rect x="8" y="6" width="1" height="1" fill="#fef3c7"/>
+        <rect x="10" y="8" width="1" height="1" fill="#fef3c7"/>
+        <rect x="6" y="9" width="1" height="1" fill="#fef3c7"/>
+        <rect x="8" y="11" width="1" height="1" fill="#fef3c7"/>
+      </svg>`,
+      letter: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 4h14v9H1V4z" fill="#3f2b2d"/>
+        <rect x="2" y="5" width="12" height="7" fill="#fffaf5"/>
+        <path d="M2 5h2v1h2v1h4V6h2V5h2v1h-2v1h-2v1H6V7H4V6H2V5z" fill="#e6c6cc"/>
+        <rect x="7" y="7" width="2" height="2" fill="#c4283b"/>
+      </svg>`,
+      basket: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 5h8v2h3v2h-1v4h-1v1H3v-1H2V9H1V7h3V5z" fill="#3f2b2d"/>
+        <rect x="2" y="8" width="12" height="1" fill="#d9a077"/>
+        <rect x="3" y="9" width="10" height="4" fill="#c68657"/>
+        <rect x="5" y="9" width="1" height="4" fill="#9c6239"/>
+        <rect x="10" y="9" width="1" height="4" fill="#9c6239"/>
+        <rect x="5" y="6" width="6" height="1" fill="#ead8cd"/>
+      </svg>`,
+      rock: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 5h8v1h2v5h-1v2H3v-2H2V6h2V5z" fill="#3f2b2d"/>
+        <path d="M4 6h8v5h-1v1H5v-1H4V6z" fill="#8e8a8d"/>
+        <rect x="5" y="7" width="2" height="1" fill="#b8b4b7"/>
+        <rect x="9" y="9" width="2" height="1" fill="#635f62"/>
+      </svg>`,
+      candy: `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1 5h3v1h1V4h6v2h1V5h3v6h-3v-1h-1v2H5v-2H4v1H1V5z" fill="#3f2b2d"/>
+        <rect x="6" y="5" width="4" height="6" fill="#f3cdd4"/>
+        <rect x="7" y="5" width="2" height="6" fill="#c4283b"/>
+        <rect x="2" y="6" width="2" height="4" fill="#e86f88"/>
+        <rect x="12" y="6" width="2" height="4" fill="#e86f88"/>
+      </svg>`
+    };
+
+    function hydrateIcons(root = document) {
+      root.querySelectorAll('[data-icon]').forEach(el => {
+        const key = el.getAttribute('data-icon');
+        if (ICONS[key]) el.innerHTML = ICONS[key];
+      });
+    }
+    hydrateIcons();
+
+    /* ==========================================
+       2. SOUND ENGINE (Always ON after 1st gesture)
+    ========================================== */
+    const Sound = {
+      ctx: null,
+      bgmTimer: null,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        if (!this.bgmTimer) this.startBgm();
+      },
+      tone(freq, dur = 0.09, type = 'triangle', vol = 0.1, slideTo = null) {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        const now = this.ctx.currentTime;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      click() { this.tone(520, 0.05, 'triangle', 0.09, 680); },
+      flip() { this.tone(360, 0.07, 'sine', 0.08, 520); },
+      correct() {
+        this.tone(523, 0.09, 'triangle', 0.11);
+        setTimeout(() => this.tone(659, 0.09, 'triangle', 0.11), 65);
+        setTimeout(() => this.tone(784, 0.16, 'triangle', 0.11), 130);
+      },
+      wrong() {
+        this.tone(240, 0.12, 'sawtooth', 0.06, 175);
+        setTimeout(() => this.tone(185, 0.18, 'sawtooth', 0.06, 130), 100);
+      },
+      pop() { this.tone(440, 0.08, 'sine', 0.12, 900); },
+      catchGood() { this.tone(660, 0.08, 'triangle', 0.1, 980); },
+      catchBad() { this.tone(175, 0.16, 'square', 0.05, 100); },
+      win() {
+        [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => this.tone(n, 0.18, 'triangle', 0.11), i * 100));
+      },
+      startBgm() {
+        const melody = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1046, 784, 659, 587, 523];
+        let step = 0;
+        this.bgmTimer = setInterval(() => {
+          if (!this.ctx || this.ctx.state !== 'running') return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const now = this.ctx.currentTime;
+          osc.frequency.setValueAtTime(melody[step % melody.length], now);
+          gain.gain.setValueAtTime(0.025, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+          step++;
+        }, 360);
+      }
+    };
+
+    // Unlock audio on first interaction automatically
+    document.addEventListener('pointerdown', () => Sound.init(), { once: true });
+
+    /* ==========================================
+       3. STATE & MENU
+    ========================================== */
+    const STORAGE_KEY = 'love_arcade_v2_progress';
+    const GAMES_META = [
+      { id: 'g1', num: '01', name: 'SUSUN KATA', icon: 'letter', token: 'heart' },
+      { id: 'g2', num: '02', name: 'MATCH MY HEART', icon: 'cake', token: 'star' },
+      { id: 'g3', num: '03', name: 'CATCH MY LOVE', icon: 'basket', token: 'ticket' },
+      { id: 'g4', num: '04', name: 'HEART POP!', icon: 'heart', token: 'cherry' },
+      { id: 'g5', num: '05', name: 'SWEET MATCH', icon: 'candy', token: 'cupcake' },
+      { id: 'g6', num: '06', name: 'IKUTI POLA', icon: 'star', token: 'ribbon' }
+    ];
+
+    let completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    function saveProgress() { localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); }
+
+    function resetProgress() {
+      if (confirm('hapus progres dan mulai ulang?')) {
+        completed = {};
+        saveProgress();
+        renderMenu();
+        Sound.click();
+      }
+    }
+
+    // Background floaters
+    (function initFloaters() {
+      const wrap = document.getElementById('bgFloaters');
+      const keys = ['heart', 'cupcake', 'cherry', 'strawberry'];
+      for (let i = 0; i < 12; i++) {
+        const el = document.createElement('div');
+        el.className = 'floater px-icon';
+        el.innerHTML = ICONS[keys[i % keys.length]];
+        el.style.left = Math.random() * 94 + '%';
+        el.style.animationDuration = (12 + Math.random() * 14) + 's';
+        el.style.animationDelay = (-Math.random() * 14) + 's';
+        wrap.appendChild(el);
+      }
+    })();
+
+    function confettiBurst(count = 40) {
+      const colors = ['#c4283b', '#f3cdd4', '#fde047', '#a85f70', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.top = '-10px';
+        c.style.background = colors[i % colors.length];
+        c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+        c.style.borderRadius = i % 2 === 0 ? '2px' : '50%';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3800);
+      }
+    }
+
+    function showScreen(id) {
+      stopGameLoops();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function stopGameLoops() {
+      if (g3Raf) { cancelAnimationFrame(g3Raf); g3Raf = null; }
+      if (g3SpawnTimer) { clearInterval(g3SpawnTimer); g3SpawnTimer = null; }
+      if (g3ClockTimer) { clearInterval(g3ClockTimer); g3ClockTimer = null; }
+      if (g4PopTimer) { clearInterval(g4PopTimer); g4PopTimer = null; }
+      if (g4ClockTimer) { clearInterval(g4ClockTimer); g4ClockTimer = null; }
+      g6PlayingSeq = false;
+    }
+
+    function startArcade() {
+      Sound.init();
+      Sound.click();
+      goMenu();
+    }
+
+    function goMenu() {
+      Sound.click();
+      renderMenu();
+      showScreen('screen-menu');
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('gamesGrid');
+      grid.innerHTML = '';
+      let count = 0;
+      const slots = document.querySelectorAll('#hudTokenSlots .token-slot');
+
+      GAMES_META.forEach((g, idx) => {
+        const isDone = !!completed[g.id];
+        if (isDone) count++;
+        slots[idx].classList.toggle('earned', isDone);
+
+        const card = document.createElement('div');
+        card.className = 'game-card' + (isDone ? ' completed' : '');
+        card.innerHTML = `
+          <div class="game-lvl">LEVEL ${g.num}</div>
+          <div class="game-icon px-icon">${ICONS[g.icon]}</div>
+          <div class="game-name">${g.name}</div>
+          <div class="status-pill ${isDone ? 'done' : ''}">${isDone ? 'SELESAI ✓' : 'READY'}</div>
+          <button class="btn-arcade ${isDone ? 'btn-secondary' : ''}" style="padding:9px 14px; font-size:8px;" onclick="openGame('${g.id}')">
+            ${isDone ? 'MAIN LAGI' : 'MAIN'}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('hudTokenText').textContent = `TOKEN: ${count}/6`;
+      document.getElementById('topTokenCount').textContent = `${count}/6`;
+      document.getElementById('unlockBanner').style.display = count === 6 ? 'block' : 'none';
+    }
+
+    function openGame(id) {
+      Sound.click();
+      showScreen('screen-' + id);
+      if (id === 'g1') initGame1();
+      if (id === 'g2') initGame2();
+      if (id === 'g3') resetGame3UI();
+      if (id === 'g4') initGame4UI();
+      if (id === 'g5') initGame5();
+      if (id === 'g6') initGame6UI();
+    }
+
+    function awardToken(gameId, msgTitle) {
+      const meta = GAMES_META.find(g => g.id === gameId);
+      const already = !!completed[gameId];
+      completed[gameId] = true;
+      saveProgress();
+      Sound.win();
+      confettiBurst(36);
+      document.getElementById('modalTokenIcon').innerHTML = ICONS[meta.token];
+      document.getElementById('modalTitle').textContent = msgTitle;
+      document.getElementById('modalDesc').textContent = already
+        ? 'token ini udah kamu punya, tapi tetep keren!'
+        : `terkumpul ${Object.keys(completed).length}/6 token.`;
+      document.getElementById('victoryModal').classList.add('open');
+    }
+
+    function closeModalAndMenu() {
+      Sound.click();
+      document.getElementById('victoryModal').classList.remove('open');
+      goMenu();
+    }
+
+    function setMsg(id, text, cls) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'game-msg ' + (cls || '');
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* ==========================================
+       GAME 1: SUSUN KATA
+    ========================================== */
+    const G1_WORDS = [
+      { word: 'SAYANG', hint: 'panggilan yang hangat' },
+      { word: 'CINTA', hint: 'satu kata yang mulai semua ini' },
+      { word: 'FAVORITE', hint: 'yang paling disuka' },
+      { word: 'MINE', hint: 'artinya punyaku' },
+      { word: 'SWEETHEART', hint: 'panggilan manis dalam bahasa inggris' }
+    ];
+    let g1Idx = 0, g1Scrambled = [], g1Picked = [];
+
+    function initGame1() { g1Idx = 0; loadG1Round(); }
+    function loadG1Round() {
+      const item = G1_WORDS[g1Idx];
+      document.getElementById('g1Round').textContent = `${g1Idx + 1}/${G1_WORDS.length}`;
+      setMsg('g1Msg', 'susun huruf jadi kata yang benar', '');
+      g1Picked = [];
+      const letters = item.word.split('');
+      do { g1Scrambled = shuffleArr(letters); } while (g1Scrambled.join('') === item.word);
+      renderG1();
+    }
+    function renderG1() {
+      const item = G1_WORDS[g1Idx];
+      const slotsEl = document.getElementById('g1Slots');
+      const lettersEl = document.getElementById('g1Letters');
+      slotsEl.innerHTML = '';
+      lettersEl.innerHTML = '';
+
+      for (let i = 0; i < item.word.length; i++) {
+        const s = document.createElement('div');
+        s.className = 'answer-slot' + (g1Picked[i] ? ' filled' : '');
+        s.textContent = g1Picked[i] ? g1Picked[i].ch : '';
+        s.onclick = () => {
+          if (g1Picked[i]) { Sound.click(); g1Picked.splice(i, 1); renderG1(); }
+        };
+        slotsEl.appendChild(s);
+      }
+      g1Scrambled.forEach((ch, idx) => {
+        const isUsed = g1Picked.some(p => p.idx === idx);
+        const btn = document.createElement('div');
+        btn.className = 'letter-tile' + (isUsed ? ' used' : '');
+        btn.textContent = ch;
+        btn.onclick = () => {
+          if (!isUsed && g1Picked.length < item.word.length) {
+            Sound.flip(); g1Picked.push({ ch, idx }); renderG1();
+          }
+        };
+        lettersEl.appendChild(btn);
+      });
+    }
+    function g1Clear() { Sound.click(); g1Picked = []; renderG1(); }
+    function g1Hint() { Sound.click(); setMsg('g1Msg', 'clue: ' + G1_WORDS[g1Idx].hint, ''); }
+    function g1Submit() {
+      const item = G1_WORDS[g1Idx];
+      const guess = g1Picked.map(p => p.ch).join('');
+      if (guess === item.word) {
+        Sound.correct();
+        setMsg('g1Msg', 'betul!', 'good');
+        setTimeout(() => {
+          g1Idx++;
+          if (g1Idx >= G1_WORDS.length) awardToken('g1', 'level 1 selesai!');
+          else loadG1Round();
+        }, 550);
+      } else {
+        Sound.wrong();
+        setMsg('g1Msg', 'belum pas, coba lagi', 'bad');
+        const box = document.getElementById('g1Slots');
+        box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      }
+    }
+
+    /* ==========================================
+       GAME 2: MATCH MY HEART
+    ========================================== */
+    const G2_ICONS = ['cake', 'strawberry', 'candy', 'cherry', 'cupcake', 'heart'];
+    let g2Flipped = [], g2Matched = 0, g2Moves = 0, g2Lock = false;
+
+    function initGame2() {
+      g2Flipped = []; g2Matched = 0; g2Moves = 0; g2Lock = false;
+      document.getElementById('g2Moves').textContent = 'LANGKAH: 0';
+      document.getElementById('g2Pairs').textContent = '0/6';
+      setMsg('g2Msg', 'cari pasangan kartu yang sama', '');
+      const deck = shuffleArr([...G2_ICONS, ...G2_ICONS]);
+      const grid = document.getElementById('g2Grid');
+      grid.innerHTML = '';
+
+      deck.forEach(key => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.dataset.icon = key;
+        card.innerHTML = `
+          <div class="mem-inner">
+            <div class="mem-face mem-front">?</div>
+            <div class="mem-face mem-back"><span class="px-icon" style="width:100%;height:100%;">${ICONS[key]}</span></div>
+          </div>`;
+        card.onclick = () => flipG2Card(card);
+        grid.appendChild(card);
+      });
+    }
+    function flipG2Card(card) {
+      if (g2Lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      Sound.flip();
+      card.classList.add('flipped');
+      g2Flipped.push(card);
+      if (g2Flipped.length === 2) {
+        g2Moves++;
+        document.getElementById('g2Moves').textContent = `LANGKAH: ${g2Moves}`;
+        const [a, b] = g2Flipped;
+        if (a.dataset.icon === b.dataset.icon) {
+          g2Lock = true;
+          setTimeout(() => {
+            Sound.correct();
+            a.classList.add('matched'); b.classList.add('matched');
+            g2Flipped = []; g2Matched++;
+            document.getElementById('g2Pairs').textContent = `${g2Matched}/6`;
+            setMsg('g2Msg', 'cocok!', 'good');
+            g2Lock = false;
+            if (g2Matched === 6) setTimeout(() => awardToken('g2', 'level 2 selesai'), 400);
+          }, 240);
+        } else {
+          g2Lock = true;
+          setTimeout(() => {
+            Sound.wrong();
+            a.classList.remove('flipped'); b.classList.remove('flipped');
+            g2Flipped = [];
+            setMsg('g2Msg', 'belum sama', '');
+            g2Lock = false;
+          }, 680);
+        }
+      }
+    }
+
+    /* ==========================================
+       GAME 3: CATCH MY LOVE (Much slower & chill)
+    ========================================== */
+    let g3PlayerX = 50, g3Score = 0, g3Time = 45, g3Items = [];
+    let g3Raf = null, g3SpawnTimer = null, g3ClockTimer = null, g3MoveDir = 0, g3Playing = false;
+
+    function resetGame3UI() {
+      stopGameLoops();
+      g3Playing = false; g3Score = 0; g3Time = 45; g3PlayerX = 50; g3Items = [];
+      document.getElementById('g3Score').textContent = '0/16';
+      document.getElementById('g3Time').textContent = '45s';
+      document.getElementById('g3Player').style.left = '50%';
+      document.querySelectorAll('#g3Stage .catch-item').forEach(el => el.remove());
+      setMsg('g3Msg', 'tangkap pelan pelan, hindari batu abu abu', '');
+    }
+    function startGame3() {
+      resetGame3UI();
+      g3Playing = true;
+      Sound.click();
+
+      g3SpawnTimer = setInterval(() => {
+        if (!g3Playing) return;
+        const stage = document.getElementById('g3Stage');
+        const isGood = Math.random() > 0.25;
+        const pool = isGood ? ['heart', 'star', 'cherry'] : ['rock'];
+        const key = pool[Math.floor(Math.random() * pool.length)];
+        const el = document.createElement('div');
+        el.className = 'catch-item px-icon';
+        el.innerHTML = ICONS[key];
+        const x = 12 + Math.random() * 76;
+        el.style.left = x + '%';
+        el.style.top = '-20px';
+        stage.appendChild(el);
+        // Very relaxed falling speed
+        g3Items.push({ el, x, y: -20, speed: isGood ? (1.1 + Math.random() * 0.5) : 1.0, isGood, pts: isGood ? 2 : -2 });
+      }, 1250);
+
+      g3ClockTimer = setInterval(() => {
+        if (!g3Playing) return;
+        g3Time--;
+        document.getElementById('g3Time').textContent = g3Time + 's';
+        if (g3Time <= 0) {
+          g3Playing = false; stopGameLoops();
+          if (g3Score >= 16) awardToken('g3', 'level 3 selesai');
+          else { Sound.wrong(); setMsg('g3Msg', 'waktu habis, coba lagi ya', 'bad'); }
+        }
+      }, 1000);
+
+      const loop = () => {
+        if (!g3Playing) return;
+        if (g3MoveDir !== 0) {
+          g3PlayerX = Math.max(10, Math.min(90, g3PlayerX + g3MoveDir * 1.9));
+          document.getElementById('g3Player').style.left = g3PlayerX + '%';
+        }
+        const stageH = document.getElementById('g3Stage').clientHeight || 310;
+        for (let i = g3Items.length - 1; i >= 0; i--) {
+          const it = g3Items[i];
+          it.y += it.speed;
+          it.el.style.top = it.y + 'px';
+
+          if (it.y >= stageH - 52 && it.y <= stageH - 12 && Math.abs(it.x - g3PlayerX) < 13) {
+            if (it.isGood) {
+              g3Score += it.pts;
+              Sound.catchGood();
+              setMsg('g3Msg', 'Dapat!', 'good');
+            } else {
+              g3Score = Math.max(0, g3Score + it.pts);
+              Sound.catchBad();
+              setMsg('g3Msg', 'kena batu!', 'bad');
+            }
+            document.getElementById('g3Score').textContent = `${g3Score}/16`;
+            it.el.remove(); g3Items.splice(i, 1);
+            if (g3Score >= 16) {
+              g3Playing = false; stopGameLoops();
+              awardToken('g3', 'level 3 selesai');
+              return;
+            }
+          } else if (it.y > stageH + 24) {
+            it.el.remove(); g3Items.splice(i, 1);
+          }
+        }
+        g3Raf = requestAnimationFrame(loop);
+      };
+      g3Raf = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') g3MoveDir = -1;
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') g3MoveDir = 1;
+    });
+    window.addEventListener('keyup', e => {
+      if (['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D'].includes(e.key)) g3MoveDir = 0;
+    });
+    ['mousedown', 'touchstart'].forEach(ev => {
+      document.getElementById('g3Left').addEventListener(ev, e => { e.preventDefault(); g3MoveDir = -1; });
+      document.getElementById('g3Right').addEventListener(ev, e => { e.preventDefault(); g3MoveDir = 1; });
+    });
+    ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => {
+      document.getElementById('g3Left').addEventListener(ev, () => g3MoveDir = 0);
+      document.getElementById('g3Right').addEventListener(ev, () => g3MoveDir = 0);
+    });
+
+    /* ==========================================
+       GAME 4: HEART POP!
+    ========================================== */
+    let g4Score = 0, g4Time = 30, g4PopTimer = null, g4ClockTimer = null, g4Playing = false, g4ActiveIdx = -1;
+
+    function initGame4UI() {
+      stopGameLoops();
+      g4Playing = false; g4Score = 0; g4Time = 30;
+      document.getElementById('g4Score').textContent = '0/12';
+      document.getElementById('g4Time').textContent = '30s';
+      setMsg('g4Msg', 'tap hati yang muncul sebelum turun lagi', '');
+      const grid = document.getElementById('g4Grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const hole = document.createElement('div');
+        hole.className = 'pop-hole';
+        hole.innerHTML = `<div class="pop-target px-icon">${ICONS.heart}</div>`;
+        hole.onclick = () => hitG4(i, hole);
+        grid.appendChild(hole);
+      }
+    }
+    function startGame4() {
+      initGame4UI(); g4Playing = true; Sound.click();
+      const popNext = () => {
+        if (!g4Playing) return;
+        const holes = document.querySelectorAll('#g4Grid .pop-hole');
+        holes.forEach(h => h.classList.remove('active'));
+        g4ActiveIdx = Math.floor(Math.random() * 9);
+        holes[g4ActiveIdx].classList.add('active');
+      };
+      popNext();
+      g4PopTimer = setInterval(popNext, 980);
+      g4ClockTimer = setInterval(() => {
+        if (!g4Playing) return;
+        g4Time--;
+        document.getElementById('g4Time').textContent = g4Time + 's';
+        if (g4Time <= 0) {
+          g4Playing = false; stopGameLoops();
+          if (g4Score >= 12) awardToken('g4', 'level 4 selesai');
+          else { Sound.wrong(); setMsg('g4Msg', 'belum sampai target, coba lagi', 'bad'); }
+        }
+      }, 1000);
+    }
+    function hitG4(idx, hole) {
+      if (!g4Playing) return;
+      if (idx === g4ActiveIdx && hole.classList.contains('active')) {
+        g4Score++; Sound.pop();
+        hole.classList.remove('active');
+        hole.classList.add('hit');
+        setTimeout(() => hole.classList.remove('hit'), 160);
+        g4ActiveIdx = -1;
+        document.getElementById('g4Score').textContent = `${g4Score}/12`;
+        setMsg('g4Msg', 'kena!', 'good');
+        if (g4Score >= 12) {
+          g4Playing = false; stopGameLoops();
+          awardToken('g4', 'level 4 selesai');
+        }
+      } else {
+        Sound.wrong();
+        setMsg('g4Msg', 'telat! hatinya udah turun', 'bad');
+      }
+    }
+
+    /* ==========================================
+       GAME 5: SWEET MATCH (Anti-deadlock guaranteed)
+    ========================================== */
+    const M3_KEYS = ['cherry', 'strawberry', 'cupcake', 'heart', 'cake'];
+    const M3_SIZE = 6, M3_TARGET = 100;
+    let m3Board = [], m3Selected = null, m3Score = 0, m3Moves = 20, m3Busy = false, m3HintPair = [];
+
+    function initGame5() {
+      m3Score = 0; m3Moves = 20; m3Selected = null; m3Busy = false; m3HintPair = [];
+      document.getElementById('g5Score').textContent = `0/${M3_TARGET}`;
+      document.getElementById('g5Moves').textContent = `SISA: ${m3Moves}`;
+      setMsg('g5Msg', 'tukar dua ikon berdampingan biar jadi 3 sejajar', '');
+      buildM3Board();
+      ensureValidMove();
+      renderM3();
+    }
+
+    function buildM3Board() {
+      m3Board = [];
+      for (let r = 0; r < M3_SIZE; r++) {
+        const row = [];
+        for (let c = 0; c < M3_SIZE; c++) {
+          let k;
+          do {
+            k = M3_KEYS[Math.floor(Math.random() * M3_KEYS.length)];
+          } while (
+            (c >= 2 && row[c - 1] === k && row[c - 2] === k) ||
+            (r >= 2 && m3Board[r - 1][c] === k && m3Board[r - 2][c] === k)
+          );
+          row.push(k);
+        }
+        m3Board.push(row);
+      }
+    }
+
+    function findAnyValidMove() {
+      for (let r = 0; r < M3_SIZE; r++) {
+        for (let c = 0; c < M3_SIZE; c++) {
+          const dirs = [[0, 1], [1, 0]];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr, nc = c + dc;
+            if (nr < M3_SIZE && nc < M3_SIZE) {
+              [m3Board[r][c], m3Board[nr][nc]] = [m3Board[nr][nc], m3Board[r][c]];
+              const ok = findM3Matches().size > 0;
+              [m3Board[r][c], m3Board[nr][nc]] = [m3Board[nr][nc], m3Board[r][c]];
+              if (ok) return [`${r},${c}`, `${nr},${nc}`];
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function ensureValidMove() {
+      let guard = 0;
+      while (!findAnyValidMove() && guard < 20) {
+        buildM3Board();
+        guard++;
+      }
+      if (!findAnyValidMove()) {
+        // Force a guaranteed match opportunity in row 0
+        m3Board[0][0] = 'cherry';
+        m3Board[0][1] = 'cherry';
+        m3Board[0][2] = 'star';
+        m3Board[1][2] = 'cherry';
+      }
+    }
+
+    function showM3Hint() {
+      if (m3Busy) return;
+      Sound.click();
+      const mv = findAnyValidMove();
+      if (mv) {
+        m3HintPair = mv;
+        renderM3();
+        setMsg('g5Msg', 'coba tukar yang berkedip kuning', '');
+        setTimeout(() => { m3HintPair = []; renderM3(); }, 2200);
+      } else {
+        ensureValidMove();
+        renderM3();
+      }
+    }
+
+    function renderM3(clearingSet = new Set()) {
+      const grid = document.getElementById('g5Grid');
+      grid.innerHTML = '';
+      for (let r = 0; r < M3_SIZE; r++) {
+        for (let c = 0; c < M3_SIZE; c++) {
+          const cell = document.createElement('div');
+          const key = `${r},${c}`;
+          cell.className = 'm3-cell';
+          if (m3Selected && m3Selected.r === r && m3Selected.c === c) cell.classList.add('selected');
+          if (m3HintPair.includes(key)) cell.classList.add('hint');
+          if (clearingSet.has(key)) cell.classList.add('clearing');
+          cell.innerHTML = m3Board[r][c] ? `<span class="px-icon" style="width:100%;height:100%;">${ICONS[m3Board[r][c]]}</span>` : '';
+          cell.onclick = () => clickM3(r, c);
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function findM3Matches() {
+      const matched = new Set();
+      for (let r = 0; r < M3_SIZE; r++) {
+        let len = 1;
+        for (let c = 1; c <= M3_SIZE; c++) {
+          if (c < M3_SIZE && m3Board[r][c] && m3Board[r][c] === m3Board[r][c - 1]) len++;
+          else {
+            if (len >= 3) for (let k = c - len; k < c; k++) matched.add(`${r},${k}`);
+            len = 1;
+          }
+        }
+      }
+      for (let c = 0; c < M3_SIZE; c++) {
+        let len = 1;
+        for (let r = 1; r <= M3_SIZE; r++) {
+          if (r < M3_SIZE && m3Board[r][c] && m3Board[r][c] === m3Board[r - 1][c]) len++;
+          else {
+            if (len >= 3) for (let k = r - len; k < r; k++) matched.add(`${k},${c}`);
+            len = 1;
+          }
+        }
+      }
+      return matched;
+    }
+
+    function clickM3(r, c) {
+      if (m3Busy) return;
+      m3HintPair = [];
+      Sound.click();
+      if (!m3Selected) { m3Selected = { r, c }; renderM3(); return; }
+      const dist = Math.abs(m3Selected.r - r) + Math.abs(m3Selected.c - c);
+      if (dist === 0) { m3Selected = null; renderM3(); return; }
+      if (dist === 1) {
+        const { r: r1, c: c1 } = m3Selected;
+        m3Selected = null;
+        [m3Board[r1][c1], m3Board[r][c]] = [m3Board[r][c], m3Board[r1][c1]];
+        const matches = findM3Matches();
+        if (matches.size > 0) {
+          m3Moves--;
+          document.getElementById('g5Moves').textContent = `SISA: ${m3Moves}`;
+          resolveM3Cascade(matches, 1);
+        } else {
+          [m3Board[r1][c1], m3Board[r][c]] = [m3Board[r][c], m3Board[r1][c1]];
+          Sound.wrong();
+          setMsg('g5Msg', 'belum ada yang sama', 'bad');
+          renderM3();
+        }
+      } else {
+        m3Selected = { r, c }; renderM3();
+      }
+    }
+
+    function resolveM3Cascade(matches, combo) {
+      m3Busy = true;
+      Sound.correct();
+      m3Score += matches.size * 5 * combo;
+      document.getElementById('g5Score').textContent = `${m3Score}/${M3_TARGET}`;
+      setMsg('g5Msg', combo > 1 ? 'combo!' : 'nice!', 'good');
+      renderM3(matches);
+
+      setTimeout(() => {
+        matches.forEach(k => {
+          const [r, c] = k.split(',').map(Number);
+          m3Board[r][c] = null;
+        });
+        for (let c = 0; c < M3_SIZE; c++) {
+          let write = M3_SIZE - 1;
+          for (let r = M3_SIZE - 1; r >= 0; r--) {
+            if (m3Board[r][c]) {
+              m3Board[write][c] = m3Board[r][c];
+              if (write !== r) m3Board[r][c] = null;
+              write--;
+            }
+          }
+          for (let r = write; r >= 0; r--) {
+            m3Board[r][c] = M3_KEYS[Math.floor(Math.random() * M3_KEYS.length)];
+          }
+        }
+        renderM3();
+        const nextMatches = findM3Matches();
+        if (nextMatches.size > 0) {
+          setTimeout(() => resolveM3Cascade(nextMatches, combo + 1), 220);
+        } else {
+          m3Busy = false;
+          if (m3Score >= M3_TARGET) {
+            awardToken('g5', 'level 5 selesai');
+          } else if (m3Moves <= 0) {
+            Sound.wrong();
+            setMsg('g5Msg', 'langkah habis, acak ulang ya', 'bad');
+          } else if (!findAnyValidMove()) {
+            ensureValidMove();
+            renderM3();
+            setMsg('g5Msg', 'papan diacak otomatis biar ga stuck', '');
+          }
+        }
+      }, 260);
+    }
+
+    /* ==========================================
+       GAME 6: IKUTI POLA (Simon Says)
+    ========================================== */
+    const PAD_TONES = [392, 493.88, 587.33, 659.25];
+    let g6Seq = [], g6User = [], g6PlayingSeq = false, g6Active = false;
+
+    function initGame6UI() {
+      g6Seq = []; g6User = []; g6PlayingSeq = false; g6Active = false;
+      document.getElementById('g6Round').textContent = '0/4';
+      setMsg('g6Msg', 'perhatiin urutan nyalanya, terus ulangi', '');
+    }
+    function startGame6() {
+      initGame6UI();
+      g6Active = true;
+      Sound.click();
+      nextG6Round();
+    }
+    function nextG6Round() {
+      g6User = [];
+      g6Seq.push(Math.floor(Math.random() * 4));
+      document.getElementById('g6Round').textContent = `${g6Seq.length - 1}/4`;
+      setMsg('g6Msg', 'lihat urutannya...', '');
+      playG6Sequence();
+    }
+    function playG6Sequence() {
+      g6PlayingSeq = true;
+      g6Seq.forEach((pad, idx) => {
+        setTimeout(() => flashPad(pad), 500 + idx * 620);
+      });
+      setTimeout(() => {
+        g6PlayingSeq = false;
+        setMsg('g6Msg', 'giliran kamu', '');
+      }, 500 + g6Seq.length * 620);
+    }
+    function flashPad(idx) {
+      const el = document.querySelector(`.simon-pad[data-pad="${idx}"]`);
+      if (!el) return;
+      Sound.tone(PAD_TONES[idx], 0.24, 'triangle', 0.12);
+      el.classList.add('lit');
+      setTimeout(() => el.classList.remove('lit'), 320);
+    }
+    function pressPad(idx) {
+      if (!g6Active || g6PlayingSeq) return;
+      flashPad(idx);
+      g6User.push(idx);
+      const step = g6User.length - 1;
+      if (g6User[step] !== g6Seq[step]) {
+        g6Active = false;
+        Sound.wrong();
+        setMsg('g6Msg', 'urutan salah, klik mulai lagi', 'bad');
+        return;
+      }
+      if (g6User.length === g6Seq.length) {
+        if (g6Seq.length >= 4) {
+          g6Active = false;
+          document.getElementById('g6Round').textContent = '4/4';
+          setTimeout(() => awardToken('g6', 'level 6 selesai'), 350);
+        } else {
+          Sound.correct();
+          setMsg('g6Msg', 'sip, lanjut!', 'good');
+          setTimeout(nextG6Round, 800);
+        }
+      }
+    }
+
+    /* ==========================================
+       SCOREBOARD, TRANSITION & CONFESSION
+    ========================================== */
+    function showScoreboard() {
+      if (Object.keys(completed).length < 6) return;
+      Sound.win();
+      showScreen('screen-scoreboard');
+      confettiBurst(55);
+    }
+    function showTransition() {
+      Sound.click();
+      showScreen('screen-transition');
+      ['seq1', 'seq2', 'seq3'].forEach(id => document.getElementById(id).classList.remove('visible'));
+      const btnWrap = document.getElementById('seqBtnWrap');
+      btnWrap.style.opacity = '0';
+      btnWrap.style.visibility = 'hidden';
+      btnWrap.style.pointerEvents = 'none';
+      setTimeout(() => document.getElementById('seq1').classList.add('visible'), 350);
+      setTimeout(() => document.getElementById('seq2').classList.add('visible'), 1550);
+      setTimeout(() => document.getElementById('seq3').classList.add('visible'), 2850);
+      setTimeout(() => {
+        btnWrap.style.visibility = 'visible';
+        btnWrap.style.pointerEvents = 'auto';
+        btnWrap.style.opacity = '1';
+      }, 3900);
+    }
+    function showConfession() { Sound.win(); showScreen('screen-confession'); }
+
+    function chooseAnswer(type) {
+      const box = document.getElementById('responseOutcome');
+      const txt = document.getElementById('responseText');
+      const btns = document.getElementById('responseBtns');
+      if (type === 'yes') {
+        btns.style.display = 'none';
+        box.classList.add('show');
+        Sound.win(); confettiBurst(90);
+        txt.textContent = "then let's make it our beginning";
+      } else {
+        Sound.wrong();
+        btns.classList.remove('shake');
+        void btns.offsetWidth;
+        btns.classList.add('shake');
+        box.classList.add('show');
+        txt.textContent = type === 'time'
+          ? "jawaban kurang tepat, coba pilih yang satunya lagi ya"
+          : "ups, jawaban ga valid! silakan jawab lagi";
+      }
+    }
+  </script>
+</body>
+</html>
