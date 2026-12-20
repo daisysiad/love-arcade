@@ -26,6 +26,26 @@
       --font-serif: 'Lora', Georgia, serif;
     }
 
+    .rest-banner {
+      margin: 14px 0 8px;
+      padding: 18px 14px;
+      background: var(--soft-blush);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 8px;
+      font-family: var(--font-pixel);
+      font-size: clamp(13px, 3.8vw, 19px);
+      line-height: 1.65;
+      color: var(--cherry-red);
+    }
+    .btn-arcade.is-locked,
+    .btn-arcade:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -2027,6 +2047,48 @@
           : "ups, jawaban ga valid! silakan jawab lagi";
       }
     }
+    
+    (function initRestingMode() {
+      const WEB_RESTING = true; // ubah ke false kalau web mau dipakai lagi
+      const startBtn = document.querySelector('#screen-start .btn-arcade');
+      const blinkDot = document.querySelector('#screen-start .blink-dot');
+      const arcadeBox = document.querySelector('#screen-start .arcade-box');
+      if (!arcadeBox || !startBtn) return;
+
+      let banner = document.getElementById('webRestBanner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'webRestBanner';
+        banner.className = 'rest-banner';
+        banner.textContent = 'webnya lg istirahat, mksh.';
+        startBtn.insertAdjacentElement('beforebegin', banner);
+      }
+
+      if (WEB_RESTING) {
+        banner.style.display = 'block';
+        startBtn.disabled = true;
+        startBtn.setAttribute('aria-disabled', 'true');
+        startBtn.classList.add('is-locked');
+        startBtn.onclick = (e) => { e.preventDefault(); return false; };
+        if (blinkDot) blinkDot.style.display = 'none';
+
+        const origStartArcade = window.startArcade;
+        const origOpenGame = window.openGame;
+        window.startArcade = () => {};
+        window.openGame = () => {};
+        window.__restoreLoveArcade = () => {
+          banner.style.display = 'none';
+          startBtn.disabled = false;
+          startBtn.removeAttribute('aria-disabled');
+          startBtn.classList.remove('is-locked');
+          if (blinkDot) blinkDot.style.display = '';
+          if (origStartArcade) window.startArcade = origStartArcade;
+          if (origOpenGame) window.openGame = origOpenGame;
+        };
+      } else {
+        banner.style.display = 'none';
+      }
+    })();
   </script>
 </body>
 </html>
