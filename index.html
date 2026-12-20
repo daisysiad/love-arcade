@@ -2103,27 +2103,6 @@
         overlay.classList.remove('show');
         overlay.setAttribute('aria-hidden', 'true');
       }
-        startBtn.setAttribute('aria-disabled', 'true');
-        startBtn.classList.add('is-locked');
-        startBtn.onclick = (e) => { e.preventDefault(); return false; };
-        if (blinkDot) blinkDot.style.display = 'none';
-
-        const origStartArcade = window.startArcade;
-        const origOpenGame = window.openGame;
-        window.startArcade = () => {};
-        window.openGame = () => {};
-        window.__restoreLoveArcade = () => {
-          banner.style.display = 'none';
-          startBtn.disabled = false;
-          startBtn.removeAttribute('aria-disabled');
-          startBtn.classList.remove('is-locked');
-          if (blinkDot) blinkDot.style.display = '';
-          if (origStartArcade) window.startArcade = origStartArcade;
-          if (origOpenGame) window.openGame = origOpenGame;
-        };
-      } else {
-        banner.style.display = 'none';
-      }
     })();
   </script>
 </body>
