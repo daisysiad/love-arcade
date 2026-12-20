@@ -26,10 +26,28 @@
       --font-serif: 'Lora', Georgia, serif;
     }
 
+    #screen-start .arcade-box {
+      position: relative;
+      overflow: hidden;
+    }
+    .rest-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(255, 250, 245, 0.78);
+      backdrop-filter: blur(2px);
+      cursor: not-allowed;
+    }
+    .rest-overlay.show {
+      display: flex;
+    }
     .rest-banner {
-      margin: 14px 0 8px;
-      padding: 18px 14px;
-      background: var(--soft-blush);
+      padding: 18px 16px;
+      background: rgba(251, 233, 236, 0.92);
       border: 3px solid var(--ink);
       box-shadow: 4px 4px 0 var(--ink);
       border-radius: 8px;
@@ -37,13 +55,7 @@
       font-size: clamp(13px, 3.8vw, 19px);
       line-height: 1.65;
       color: var(--cherry-red);
-    }
-    .btn-arcade.is-locked,
-    .btn-arcade:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      pointer-events: none;
-      box-shadow: 2px 2px 0 var(--ink);
+      text-align: center;
     }
 
     * {
@@ -2055,18 +2067,42 @@
       const arcadeBox = document.querySelector('#screen-start .arcade-box');
       if (!arcadeBox || !startBtn) return;
 
-      let banner = document.getElementById('webRestBanner');
-      if (!banner) {
-        banner = document.createElement('div');
-        banner.id = 'webRestBanner';
-        banner.className = 'rest-banner';
-        banner.textContent = 'webnya lg istirahat, mksh.';
-        startBtn.insertAdjacentElement('beforebegin', banner);
+      let overlay = document.getElementById('webRestOverlay');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'webRestOverlay';
+        overlay.className = 'rest-overlay';
+        overlay.innerHTML = '<div class="rest-banner">webnya lg istirahat, mksh.</div>';
+        arcadeBox.appendChild(overlay);
       }
 
       if (WEB_RESTING) {
-        banner.style.display = 'block';
+        overlay.classList.add('show');
+        overlay.setAttribute('aria-hidden', 'false');
         startBtn.disabled = true;
+        startBtn.setAttribute('aria-disabled', 'true');
+        startBtn.classList.add('is-locked');
+        startBtn.onclick = (e) => { e.preventDefault(); return false; };
+        if (blinkDot) blinkDot.style.display = 'none';
+
+        const origStartArcade = window.startArcade;
+        const origOpenGame = window.openGame;
+        window.startArcade = () => {};
+        window.openGame = () => {};
+        window.__restoreLoveArcade = () => {
+          overlay.classList.remove('show');
+          overlay.setAttribute('aria-hidden', 'true');
+          startBtn.disabled = false;
+          startBtn.removeAttribute('aria-disabled');
+          startBtn.classList.remove('is-locked');
+          if (blinkDot) blinkDot.style.display = '';
+          if (origStartArcade) window.startArcade = origStartArcade;
+          if (origOpenGame) window.openGame = origOpenGame;
+        };
+      } else {
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
         startBtn.setAttribute('aria-disabled', 'true');
         startBtn.classList.add('is-locked');
         startBtn.onclick = (e) => { e.preventDefault(); return false; };
